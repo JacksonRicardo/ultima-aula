@@ -4,8 +4,11 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from .database import database_config
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
+IS_VERCEL = os.getenv('VERCEL') == '1'
+DEBUG = not IS_VERCEL and os.getenv('DJANGO_DEBUG', '1') == '1'
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
     if not DEBUG:
@@ -18,8 +21,14 @@ if not SECRET_KEY:
         pass
     SECRET_KEY = secret_file.read_text(encoding='utf-8').strip()
 
-ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
+ALLOWED_HOSTS = [v.strip() for v in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',') if v.strip()]
 CSRF_TRUSTED_ORIGINS = [v.strip() for v in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if v.strip()]
+if IS_VERCEL:
+    for variable in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL'):
+        host = os.getenv(variable, '').strip()
+        if host:
+            ALLOWED_HOSTS.append(host)
+            CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
 INSTALLED_APPS = [
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
@@ -45,11 +54,7 @@ TEMPLATES = [{
     ]},
 }]
 WSGI_APPLICATION = 'config.wsgi.application'
-DATABASES = {'default': {
-    'ENGINE': 'django.db.backends.sqlite3',
-    'NAME': os.getenv('AULA_DB_PATH', str(BASE_DIR / 'db.sqlite3')),
-    'OPTIONS': {'timeout': 30},
-}}
+DATABASES = {'default': database_config(BASE_DIR)}
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -76,5 +81,5 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 31536000
-if os.getenv('DJANGO_TRUST_PROXY') == '1':
+if IS_VERCEL or os.getenv('DJANGO_TRUST_PROXY') == '1':
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

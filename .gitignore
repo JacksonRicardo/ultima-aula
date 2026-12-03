@@ -5,5 +5,8 @@ __pycache__/
 *.sqlite3-*
 .dev-secret
 .env
+.env.*
+!.env.example
+.vercel/
 staticfiles/
 artifacts/

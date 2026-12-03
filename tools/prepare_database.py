@@ -18,8 +18,14 @@ def main():
     import django
     django.setup()
     from django.core.management import call_command
+    from django.db import connection, transaction
+    from inscricoes.db_security import protect_default_privileges
 
+    # Close default grants before any new table can be created by migrations.
+    with transaction.atomic():
+        protect_default_privileges(connection)
     call_command('migrate', interactive=False)
+    call_command('secure_database')
     print('Estrutura do banco preparada. Nenhum dado local foi importado.')
 
 

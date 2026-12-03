@@ -13,7 +13,9 @@ Em **Connect**, copie duas URLs com os valores reais exibidos pelo Supabase:
 
 Codifique caracteres reservados da senha na URL, como `@` (`%40`), `:` (`%3A`) e `#` (`%23`). A aplicação exige SSL e desativa prepared statements e cursores de servidor para funcionar com o pooler em modo transação.
 
-O aplicativo usa a autenticação do Django. Não precisa de Supabase Auth, chave `anon` ou `service_role` no navegador. Desative a **Data API** no projeto dedicado, pois o acesso aos dados ocorre pelo Django. A migração `0005` também habilita RLS nas tabelas do Django e remove o acesso dos papéis `anon` e `authenticated`, quando existirem. Conecte o Django com o usuário proprietário dessas tabelas, como o usuário `postgres` fornecido pelo Supabase.
+O aplicativo usa a autenticação do Django. Não precisa de Supabase Auth, chave `anon` ou `service_role` no navegador. No projeto dedicado, abra **Integrations → Data API** e desative **Enable Data API**, pois o acesso aos dados ocorre pelo Django. Desative também **Automatically expose new tables** nas configurações dessa integração. Essas configurações precisam ser conferidas no painel; o código não as altera.
+
+A migração `0005` habilita RLS nas tabelas do Django e remove o acesso dos papéis `anon` e `authenticated`, quando existirem. A migração `0006` remove permissões públicas padrão de novas tabelas e sequências criadas pelo usuário das migrações, tanto globalmente quanto no schema atual. Conecte o Django com o usuário proprietário dessas tabelas, como o usuário `postgres` fornecido pelo Supabase. Use este procedimento no banco dedicado a este aplicativo, pois permissões padrão também afetam novos objetos criados por esse mesmo usuário no banco.
 
 ## 2. Preparar a base vazia
 
@@ -23,7 +25,9 @@ Instale as dependências de `requirements.txt`. Em um terminal confiável, defin
 .\.venv\Scripts\python.exe tools/prepare_database.py
 ```
 
-O comando aplica as migrações e cria somente a estrutura e os registros internos necessários ao Django. Não importa participantes nem cria uma senha padrão. Execute novamente após novas migrações, antes de publicar uma versão que dependa delas. As migrações não rodam durante requisições nem automaticamente em builds de preview.
+O comando fecha as permissões públicas padrão antes de executar as migrações. Depois, reaplica RLS e remove permissões de `PUBLIC`, `anon` e `authenticated` nas tabelas e sequências do Django, incluindo permissões por coluna. Por fim, verifica o resultado e falha se encontrar exposição. Não importa participantes, altera seus dados nem cria uma senha padrão.
+
+Use esse comando em toda preparação do banco, inclusive após adicionar modelos ou migrações. Ele pode ser repetido para reaplicar as proteções de um banco existente. A migração `0005` sozinha não protege as tabelas de modelos que vierem depois dela. As migrações e as proteções não rodam durante requisições nem automaticamente em builds de preview.
 
 Para criar a conta do organizador, use a mesma conexão no ambiente:
 
@@ -37,7 +41,7 @@ A senha é solicitada sem aparecer no terminal. A base começa sem pessoas impor
 
 ## 3. Projeto na Vercel
 
-Importe o repositório **EduTech-Labs/ultima-aula**, branch **main**, com a raiz do repositório como diretório do projeto. Use o suporte nativo a **Django**, sem um frontend separado e sem rewrites para `/api`. O arquivo `.python-version` fixa Python 3.12; `config/wsgi.py` é o ponto de entrada.
+Importe o repositório **JacksonRicardo/ultima-aula**, branch **main**, com a raiz do repositório como diretório do projeto. Use o suporte nativo a **Django**, sem um frontend separado e sem rewrites para `/api`. O arquivo `.python-version` fixa Python 3.12; `config/wsgi.py` é o ponto de entrada.
 
 Configure estas variáveis para **Production**:
 
@@ -66,5 +70,27 @@ Após preparar o banco e publicar, verifique:
 5. O acesso aos dados exige o organizador; as tabelas não ficam acessíveis pela Data API.
 
 Os arquivos `.env*`, `.vercel/`, bancos locais e evidências não entram no envio feito pela CLI. O README permanece dedicado às funcionalidades e capturas de tela.
+
+## 5. Verificar e reaplicar as proteções
+
+No terminal confiável, com `DATABASE_URL` apontando para a conexão direta ou o Session pooler do banco do evento e `DJANGO_SECRET_KEY` definida no ambiente, execute:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py secure_database --check
+```
+
+O modo `--check` consulta somente os catálogos de permissões. Não lê os dados dos participantes nem altera o banco. Ele verifica RLS, permissões de tabela, coluna e sequência, acesso efetivo dos papéis `anon` e `authenticated` e permissões padrão para objetos futuros. Uma falha encerra o comando com código diferente de zero e lista os objetos envolvidos.
+
+Para reaplicar as proteções às tabelas existentes do Django:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py secure_database
+```
+
+Esse modo executa as alterações e a verificação na mesma transação. Se ainda houver acesso público, inclusive herdado de outro papel, o comando falha e desfaz suas alterações, para que a permissão seja investigada. Tabelas de outros aplicativos não são alteradas. Para aplicar migrações e proteger também modelos novos, prefira sempre `tools/prepare_database.py`.
+
+O comando não faz uma auditoria completa de todo o projeto Supabase: não inspeciona funções, buckets, tabelas de outros aplicativos ou a configuração da Data API. Confira também o **Security Advisor** do projeto correto após mudanças no banco.
+
+Um alerta `RLS enabled no policy` precisa ser avaliado conforme o modelo de acesso. Neste aplicativo, as tabelas são acessadas pelo Django como proprietário e os papéis da API ficam sem acesso. Não crie políticas que liberem todos os registros apenas para remover um aviso. A proteção é específica deste backend; outros projetos que usam a API diretamente precisam de políticas próprias para seus usuários.
 
 Referências: [Django na Vercel](https://vercel.com/docs/frameworks/full-stack/django), [conexões PostgreSQL no Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres), [segurança da Data API](https://supabase.com/docs/guides/api/securing-your-api).

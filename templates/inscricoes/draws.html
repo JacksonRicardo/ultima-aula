@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sorteador · Senac</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}?v=senac-20261202">
+  <link rel="stylesheet" href="{% static 'css/draw-entry.css' %}">
+</head>
+<body>
+  <div class="draw-entry">
+    <div class="entry-background" aria-hidden="true"><div class="entry-glow"></div><div class="entry-orbit orbit-one"></div><div class="entry-orbit orbit-two"></div><div class="entry-grain"></div></div>
+    <header class="entry-header">
+      <a class="entry-senac" href="{% url 'dashboard' %}" aria-label="Senac, Fecomércio e Sesc — participantes"><img src="{% static 'img/logo-senac.png' %}" alt="Senac, Fecomércio e Sesc" width="1201" height="526"></a>
+      <a class="entry-back" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Participantes</a>
+    </header>
+    <main class="entry-main">
+      <div class="entry-copy">
+        <div class="entry-spark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 2v60M2 32h60M11 11l42 42m0-42L11 53" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <h1>Sorteador<br><em>ao vivo.</em></h1>
+        <a class="entry-button" href="{% url 'live_draw' %}"><span>Entrar no sorteador</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="entry-art" aria-hidden="true">
+        <div class="art-halo"></div><div class="ticket ticket-back"></div><div class="ticket ticket-middle"></div>
+        <div class="ticket ticket-front">
+          <div class="ticket-star"><svg viewBox="0 0 100 100" fill="none"><path d="M50 5v90M5 50h90M18 18l64 64m0-64L18 82" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="50" r="30" stroke="currentColor" stroke-opacity=".35"/></svg></div>
+          <div class="ticket-strokes"><span></span><span></span></div><div class="ticket-tear"></div><div class="ticket-signature"><span></span><span></span><span></span></div>
+        </div>
+        <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span>
+      </div>
+    </main>
+    <footer class="entry-footer"><div class="entry-labs"><img src="{% static 'img/logo-senac-labs.png' %}" alt="Senac Labs — ideias conectadas com a inovação" width="1921" height="1081"></div></footer>
+    {% if messages %}<div class="entry-feedback" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  </div>
+</body>
+</html>

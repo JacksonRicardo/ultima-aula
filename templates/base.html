@@ -1,0 +1,64 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Garanta sua presença na última aula presencial. São apenas 45 vagas.">
+  <title>{% block title %}Última aula presencial{% endblock %} · Encontro</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}?v=senac-20261202">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261202-4">
+  <script src="{% static 'js/app.js' %}?v=20261202-4" defer></script>
+  <script src="{% static 'js/phone-mask.js' %}?v=20261202-5" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-header">
+    <div class="container page-width d-flex align-items-center justify-content-between gap-3">
+      <a class="brand" href="{% url 'home' %}" aria-label="Senac, Fecomércio e Sesc — página inicial">
+        <img class="brand-logo" src="{% static 'img/logo-senac.png' %}" alt="Senac, Fecomércio e Sesc" width="1201" height="526">
+      </a>
+      <nav aria-label="Navegação principal" class="d-flex align-items-center gap-3 gap-md-4">
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Participantes</a>
+          <a href="{% url 'draws' %}" class="nav-link {% if request.resolver_match.url_name == 'draws' %}active{% endif %}">Sorteios</a>
+          <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="nav-link" type="submit">Sair <span aria-hidden="true">↗</span></button></form>
+        {% else %}
+          <span class="nav-note d-none d-md-inline">Um último encontro. Muitas boas memórias.</span>
+          <a class="organizer-link" href="{% url 'login' %}">Área do organizador <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo">
+    {% if messages %}<div class="container page-width pt-4" aria-live="polite">{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container page-width footer-content">
+      <div class="footer-brand">
+        <img class="footer-logo" src="{% static 'img/logo-senac-labs.png' %}" alt="Senac Labs — ideias conectadas com a inovação" width="1921" height="1081">
+      </div>
+      <span>Última aula presencial <span aria-hidden="true">↗</span></span>
+    </div>
+  </footer>
+  <dialog class="confirmation-dialog" id="confirmation-dialog" aria-labelledby="confirmation-title" aria-describedby="confirmation-description confirmation-warning">
+    <div class="confirmation-header">
+      <span class="confirmation-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="confirmation-kicker">CONFIRMAR AÇÃO</span>
+      <button class="confirmation-close" id="confirmation-close" type="button" aria-label="Fechar confirmação">×</button>
+    </div>
+    <div class="confirmation-body">
+      <h2 id="confirmation-title"></h2>
+      <p id="confirmation-description"></p>
+      <div class="confirmation-preserved" id="confirmation-preserved" hidden><span aria-hidden="true">✓</span><p id="confirmation-preserved-text"></p></div>
+      <p class="confirmation-warning" id="confirmation-warning">Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="confirmation-actions">
+      <button class="btn btn-outline-primary" id="confirmation-cancel" type="button" autofocus>Cancelar</button>
+      <button class="btn btn-primary" id="confirmation-accept" type="button">Confirmar</button>
+    </div>
+  </dialog>
+</body>
+</html>

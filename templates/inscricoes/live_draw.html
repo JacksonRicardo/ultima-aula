@@ -1,0 +1,94 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sorteio ao vivo · Senac</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}?v=senac-20261202">
+  <link rel="stylesheet" href="{% static 'css/live-draw.css' %}">
+  <script src="{% static 'js/live-audio.js' %}" defer></script>
+  <script src="{% static 'js/live-draw.js' %}" defer></script>
+  <script src="{% static 'js/phone-mask.js' %}?v=20261202-5" defer></script>
+</head>
+<body>
+  <div class="broadcast" id="broadcast" data-state-url="{% url 'live_draw_state' %}" data-draw-url="{% url 'run_draw' 1 %}" data-reset-url="{% url 'reset_draws' %}" data-add-url="{% url 'add_participant' %}" data-delete-url="{% url 'delete_participant' 0 %}">
+    <div class="presentation-background" aria-hidden="true">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="stage-grid"></div>
+    </div>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+
+    <header class="broadcast-header">
+      <a class="senac-brand" href="{% url 'draws' %}" aria-label="Senac, Fecomércio e Sesc — voltar aos sorteios">
+        <img src="{% static 'img/logo-senac.png' %}" alt="Senac, Fecomércio e Sesc" width="1201" height="526">
+      </a>
+      <div class="event-identity"><span>ÚLTIMA AULA</span><strong>Apoio de sala de aula</strong></div>
+      <div class="event-badge"><span></span> UM MOMENTO PARA CELEBRAR</div>
+    </header>
+
+    <main class="stage" id="stage" data-phase="waiting" aria-busy="false">
+      <div class="stage-layout" id="stage-layout">
+      <div class="stage-meta"><span class="round-label" id="round-label">1º SORTEIO</span></div>
+      <div class="stage-content">
+        <div class="stage-emblem" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="M40 4v72M4 40h72M14.5 14.5l51 51m0-51-51 51" stroke="currentColor" stroke-width="2"/><circle cx="40" cy="40" r="25" stroke="currentColor" stroke-opacity=".3"/></svg></div>
+        <p class="stage-eyebrow" id="stage-eyebrow">UMA TURMA. MUITAS HISTÓRIAS.</p>
+        <h1 class="stage-title" id="stage-title">O próximo nome<br>pode ser <em>o seu.</em></h1>
+        <div class="rolling-names" id="rolling-names" aria-hidden="true" hidden><div class="rolling-name-window"><span class="rolling-name" id="rolling-name"></span></div><span class="rolling-caption" id="rolling-caption">PREPARANDO A REVELAÇÃO</span></div>
+        <div class="winner-details" id="winner-details" hidden><span class="winner-ticket" id="winner-ticket"></span><p>Parabéns! Você faz parte dessa história.</p></div>
+        <p class="stage-description" id="stage-description">Grandes memórias merecem um último momento especial.</p>
+      </div>
+      <div class="stage-actions">
+        <button class="draw-button" id="draw-button" type="button" disabled><span id="draw-button-label">Iniciar sorteio</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <button class="prepare-button" id="prepare-button" type="button" hidden>Preparar 2º sorteio <span aria-hidden="true">→</span></button>
+        <div class="completed-note" id="completed-note" hidden><span aria-hidden="true">✓</span> Dois sorteios. Duas histórias para celebrar.</div>
+        <p class="stage-hint" id="stage-hint" hidden></p>
+      </div>
+      <p class="stage-error" id="stage-error" role="alert" hidden></p>
+      <span class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    </main>
+
+    <footer class="broadcast-footer">
+      <div class="labs-brand"><img src="{% static 'img/logo-senac-labs.png' %}" alt="Senac Labs — ideias conectadas com a inovação" width="1921" height="1081"></div>
+      <div class="round-progress" aria-label="Sorteios"><button type="button" class="round-step" data-round="1" aria-label="Ver primeiro sorteado" disabled><span>01</span><span>PRIMEIRO SORTEIO</span></button><span class="progress-line" aria-hidden="true"></span><button type="button" class="round-step" data-round="2" aria-label="Ver segundo sorteado" disabled><span>02</span><span>SEGUNDO SORTEIO</span></button></div>
+      <span class="footer-message">Conhecimento que transforma.<br><strong>Histórias que ficam.</strong></span>
+    </footer>
+
+    <nav class="presentation-controls" aria-label="Controles da apresentação">
+      <a href="{% url 'draws' %}" class="control-button" title="Voltar ao painel">← <span>Painel</span></a>
+      <button class="control-button" id="participants-button" type="button" aria-controls="participant-panel" aria-expanded="false">☷ <span>Participantes</span></button>
+      <button class="control-button" id="reset-button" type="button" disabled>↻ <span>Reiniciar sorteios</span></button>
+      <button class="control-button" id="enter-button" type="button">▶ <span>Iniciar apresentação</span></button>
+      <div class="sound-controls"><button class="control-button" id="sound-button" type="button" aria-pressed="true">♫ <span>Som ligado</span></button><label class="sr-only" for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="45" aria-label="Volume"></div>
+      <button class="control-button" id="fullscreen-button" type="button" aria-pressed="false"><span aria-hidden="true">⛶</span> <span id="fullscreen-label">Tela cheia</span></button>
+    </nav>
+
+    <dialog class="participant-dialog" id="participant-panel" aria-labelledby="participants-title">
+      <div class="panel-heading"><div><span class="panel-kicker">INSCRIÇÕES E SORTEIO</span><h2 id="participants-title">Nossa turma <span id="panel-total"></span></h2></div><button class="panel-close" id="close-participants" type="button" aria-label="Fechar participantes">×</button></div>
+      <p class="panel-description">Confirme participantes pelo CPF da base importada e telefone. <a href="{% url 'dashboard' %}">Importar planilha ou reiniciar todos os dados</a>.</p>
+      <form id="participant-form" class="participant-form" action="{% url 'add_participant' %}" method="post">{% csrf_token %}
+        <label for="participant-cpf">CPF</label><input id="participant-cpf" name="cpf" type="text" autocomplete="off" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00">
+        <label for="participant-phone">Telefone</label><input id="participant-phone" name="phone" type="tel" autocomplete="off" inputmode="tel" maxlength="20" required placeholder="(00) 00000-0000">
+        <button class="panel-primary" id="add-participant-button" type="submit">Adicionar participante <span aria-hidden="true">+</span></button>
+      </form>
+      <p class="panel-feedback" id="participant-feedback" role="status" hidden></p>
+      <div class="roster-heading"><label for="participant-search">Participantes confirmados</label><input id="participant-search" type="search" placeholder="Buscar por nome…" autocomplete="off"></div>
+      <ul class="participant-roster" id="participant-roster"></ul>
+      <p class="panel-footnote">Ganhadores podem ser excluídos após reiniciar os sorteios.</p>
+      <button class="panel-secondary" id="panel-reset-button" type="button" disabled>Reiniciar sorteios e manter inscritos</button>
+      <button class="panel-primary panel-start" id="panel-start-button" type="button">Iniciar sorteio <span aria-hidden="true">→</span></button>
+    </dialog>
+
+    <dialog class="action-dialog" id="action-dialog" aria-labelledby="action-title" aria-describedby="action-description">
+      <div class="action-card"><span class="panel-kicker">GERENCIAR SORTEIO</span><h2 id="action-title"></h2><p id="action-description"></p><div class="action-buttons"><button class="panel-secondary" id="cancel-action" type="button">Cancelar</button><button class="panel-danger" id="confirm-action" type="button">Confirmar</button></div></div>
+      <p class="panel-feedback" id="action-feedback" role="alert" hidden></p>
+    </dialog>
+    <form hidden id="csrf-form">{% csrf_token %}</form>
+    <noscript><div class="noscript-note">Ative o JavaScript para usar a apresentação animada. <a href="{% url 'draws' %}">Voltar aos sorteios</a></div></noscript>
+  </div>
+  {{ live_state|json_script:'live-state' }}
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container page-width landing">
+  <div class="row g-5 align-items-center">
+    <section class="col-lg-7 hero-copy" aria-labelledby="hero-title">
+      <div class="eyebrow"><span class="status-dot"></span> NOSSO ÚLTIMO ENCONTRO PRESENCIAL</div>
+      <h1 id="hero-title">A última aula.<br>Uma <span class="serif-word">grande</span><br>memória<span class="orange-dot">.</span></h1>
+      <p class="hero-description">Chegou a hora de fechar esse ciclo juntos.<br class="d-none d-md-inline"> Garanta seu lugar e venha fazer parte desse encontro.</p>
+      <div class="event-tags"><span><span aria-hidden="true">◷</span> Aula presencial</span><span><span aria-hidden="true">♧</span> {{ capacity }} participantes</span><span><span aria-hidden="true">✧</span> 2 sorteios especiais</span></div>
+      <div class="ticket-art" aria-hidden="true">
+        <div class="ticket-top"><span>VOCÊ FAZ PARTE DESSA HISTÓRIA</span><span>↗</span></div>
+        <div class="ticket-middle"><span class="ticket-number">45</span><div>lugares.<br><strong>O seu está aqui.</strong></div><span class="ticket-star">✳</span></div>
+        <div class="ticket-bottom"><span>ÚLTIMA AULA / EDIÇÃO PRESENCIAL</span><span>|||| ||| || |||| |||</span></div>
+      </div>
+      <p class="hero-footnote"><span aria-hidden="true">↳</span> Vagas limitadas. Memórias que ficam.</p>
+    </section>
+    <section class="col-lg-5" aria-labelledby="registration-title">
+      <div class="registration-card">
+        <div class="d-flex align-items-center justify-content-between gap-2"><span class="eyebrow">SUA PRESENÇA COMEÇA AQUI</span><span class="small-icon" aria-hidden="true">↗</span></div>
+        {% if registered_slot %}
+          <div class="confirmation" role="status"><span class="confirmation-icon" aria-hidden="true">✓</span><h2 id="registration-title">Seu lugar está garantido!</h2><p>Sua inscrição é a <strong>nº {{ registered_slot|stringformat:'02d' }}</strong>. Guarde esse número e nos vemos na última aula.</p><a class="btn btn-primary w-100" href="{% url 'home' %}">Voltar ao início <span aria-hidden="true">↗</span></a></div>
+        {% else %}
+          <h2 id="registration-title">{% if remaining %}Reserve seu lugar{% else %}Turma completa!{% endif %}</h2>
+          <p class="card-description">{% if remaining %}Informe seu CPF e telefone. Seu nome será identificado na lista importada pelo organizador.{% else %}As 45 vagas foram preenchidas. Obrigado por fazer parte desta história.{% endif %}</p>
+          <div class="capacity-panel"><div class="d-flex justify-content-between align-items-center"><span><strong>{{ total }}</strong> / {{ capacity }} inscritos</span><span class="availability {% if not remaining %}closed{% endif %}">{% if remaining %}{{ remaining }} vaga{{ remaining|pluralize }} disponíve{{ remaining|pluralize:'l,is' }}{% else %}Inscrições encerradas{% endif %}</span></div><div class="progress" role="progressbar" aria-label="Vagas preenchidas" aria-valuenow="{{ total }}" aria-valuemin="0" aria-valuemax="{{ capacity }}"><div class="progress-bar" style="width: {{ progress }}%"></div></div></div>
+          {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          {% if remaining %}
+            <form method="post" class="registration-form" data-submit-lock>{% csrf_token %}
+              <input type="hidden" name="generation" value="{{ generation }}">
+              {% for field in form %}<div class="mb-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.name == 'cpf' %}<div id="cpf-help" class="form-text">Um cadastro por CPF. Digite com ou sem pontuação.</div>{% elif field.name == 'phone' %}<div id="phone-help" class="form-text">Informe com DDD. Ex.: (11) 99999-9999.</div>{% endif %}{% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+              <button class="btn btn-primary w-100 d-flex justify-content-between align-items-center" type="submit"><span>Confirmar minha presença</span><span aria-hidden="true">↗</span></button>
+              <p class="privacy-note"><span aria-hidden="true">▣</span> Seus dados serão usados na inscrição, no controle de presença e nos dois sorteios. A lista fica restrita ao organizador.</p>
+            </form>
+          {% else %}<div class="closed-message"><span aria-hidden="true">✓</span> Nos vemos na última aula.</div>{% endif %}
+        {% endif %}
+      </div>
+      <p class="below-card">Sem criar conta. Sem complicação. Só vem.</p>
+    </section>
+  </div>
+  <section class="how-it-works" aria-label="Como funciona"><div><span class="step-number">01</span><div><h3>Inscreva-se</h3><p>Seu CPF e telefone. Simples assim.</p></div></div><div><span class="step-number">02</span><div><h3>Garanta sua vaga</h3><p>As inscrições encerram em 45 pessoas.</p></div></div><div><span class="step-number">03</span><div><h3>Participe e concorra</h3><p>Dois sorteios entre os inscritos.</p></div></div></section>
+</div>
+{% endblock %}

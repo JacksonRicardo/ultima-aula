@@ -71,3 +71,7 @@ As capturas abaixo usam dados fictícios. Clique em uma imagem para abri-la em t
 | Inscrição pública | Confirmação de limpeza |
 | --- | --- |
 | [<img src="docs/imagens/inscricao-celular.png" alt="Página de inscrição por CPF adaptada ao celular" width="230">](docs/imagens/inscricao-celular.png) | [<img src="docs/imagens/confirmacao-base-celular.png" alt="Confirmação de limpeza da base adaptada ao celular" width="230">](docs/imagens/confirmacao-base-celular.png) |
+
+---
+
+Desenvolvido com dedicação por Jackson Ricardo.
